@@ -46,10 +46,18 @@ test("Providers: ensureTrailingSlash and normalizeProvider handle base URLs, tem
   assert.equal(normalized.isActive, true);
 });
 
-test("Providers: validateProviders accepts LiveTV-only provider and rejects invalid ones", () => {
+test("Providers: validateProviders accepts base64 image icons, useForLiveTv toggle, and rejects invalid inputs", () => {
   const valid = validateProviders([
     {
+      name: "Superflix",
+      vodUrl: "https://superflixapi.boats",
+      icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjwvc3ZnPg==",
+      useForLiveTv: false,
+      sandboxMode: "ads",
+    },
+    {
       name: "Rei dos Canais",
+      useForLiveTv: true,
       liveChannelsUrl: "https://api.reidoscanais.im/channels",
       liveCategoriesUrl: "https://api.reidoscanais.im/channels/categories",
       sandboxMode: "ads",
@@ -57,13 +65,36 @@ test("Providers: validateProviders accepts LiveTV-only provider and rejects inva
     },
   ]);
 
-  assert.equal(valid.length, 1);
-  assert.equal(valid[0].vodUrl, "");
-  assert.equal(valid[0].liveChannelsUrl, "https://api.reidoscanais.im/channels");
+  assert.equal(valid.length, 2);
+  assert.equal(valid[0].useForLiveTv, false);
+  assert.equal(valid[0].vodUrl, "https://superflixapi.boats/");
+  assert.equal(valid[1].vodUrl, "");
+  assert.equal(valid[1].useForLiveTv, true);
+  assert.equal(valid[1].liveChannelsUrl, "https://api.reidoscanais.im/channels");
 
   assert.throws(
-    () => validateProviders([{ name: "Sem URL" }]),
+    () => validateProviders([{ name: "Sem URL", useForLiveTv: false }]),
     /precisa ter pelo menos/,
+  );
+
+  assert.throws(
+    () =>
+      validateProviders([
+        { name: "TV sem URL", vodUrl: "https://site.com", useForLiveTv: true },
+      ]),
+    /não possui URL de canais/,
+  );
+
+  assert.throws(
+    () =>
+      validateProviders([
+        {
+          name: "Icone inválido",
+          vodUrl: "https://site.com",
+          icon: "data:text/html;base64,PHNjcmlwdD4=",
+        },
+      ]),
+    /não é uma imagem válida/,
   );
 
   assert.throws(

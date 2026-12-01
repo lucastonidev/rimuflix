@@ -17,9 +17,12 @@ export function renderCategoryMenu(
 
   if (!categories || categories.length === 0) {
     listContainer.innerHTML = `
-      <div style="padding: 24px; text-align: center; color: #9ca3af; font-size: 0.9rem; line-height: 1.5;">
-        <i class="fa-solid fa-tv" style="font-size: 1.8rem; margin-bottom: 10px; display: block; color: #6b7280;"></i>
-        Nenhum canal ao vivo disponível. Configure um provedor de TV ao Vivo ou lista IPTV no painel admin.
+      <div class="livetv-empty-state">
+        <div class="livetv-empty-icon">
+          <i class="fa-solid fa-tv"></i>
+        </div>
+        <h4>Nenhum canal ao vivo disponível</h4>
+        <p>Configure um provedor de TV ao Vivo ou lista IPTV no painel admin.</p>
       </div>
     `;
     return;
@@ -99,8 +102,15 @@ export function renderChannelList(
   if (sidebar) sidebar.classList.remove("collapsed");
 
   if (!channels || channels.length === 0) {
-    listContainer.innerHTML =
-      '<div style="padding: 20px; text-align: center; color: #9ca3af;">Nenhum canal encontrado nesta categoria.</div>';
+    listContainer.innerHTML = `
+      <div class="livetv-empty-state">
+        <div class="livetv-empty-icon">
+          <i class="fa-solid fa-tv"></i>
+        </div>
+        <h4>Nenhum canal encontrado</h4>
+        <p>Tente buscar outro nome ou volte para as categorias.</p>
+      </div>
+    `;
     return;
   }
 

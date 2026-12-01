@@ -84,18 +84,25 @@
 
                 <div class="form-group">
                   <label for="provider_url_icon" class="form-label"
-                    >URL do Ícone (Opcional)</label
+                    >URL do Ícone ou Base64 (Opcional)</label
                   >
                   <input
-                    type="url"
+                    type="text"
                     id="provider_url_icon"
                     class="form-control"
-                    placeholder="https://exemplo.com/icon.png"
+                    placeholder="https://exemplo.com/icon.png ou data:image/svg+xml;base64,..."
                   />
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-4">
+              <div class="form-group">
+                <label class="provider-checkbox-label">
+                  <input type="checkbox" id="provider_use_livetv" />
+                  <span>Usar este provedor também para TV ao Vivo</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4" id="provider_livetv_fields" hidden>
                 <div class="form-group">
                   <label for="provider_live_channels_url" class="form-label"
                     >URL de Canais (TV ao Vivo)</label

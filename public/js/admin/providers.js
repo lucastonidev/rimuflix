@@ -5,6 +5,7 @@ const DEFAULT_LIVETV_PRESETS = [
     name: "Superflix",
     type: "API",
     vodUrl: "https://superflixapi.boats/",
+    useForLiveTv: true,
     liveChannelsUrl: "https://superflixapi.boats/lista?category=canais&format=json",
     liveCategoriesUrl:
       "https://superflixapi.boats/lista?category=channel_categories&format=json",
@@ -16,6 +17,7 @@ const DEFAULT_LIVETV_PRESETS = [
     name: "Rei dos Canais",
     type: "API",
     vodUrl: "",
+    useForLiveTv: true,
     liveChannelsUrl: "https://api.reidoscanais.im/channels",
     liveCategoriesUrl: "https://api.reidoscanais.im/channels/categories",
     sandboxMode: "ads",
@@ -26,6 +28,7 @@ const DEFAULT_LIVETV_PRESETS = [
     name: "Rei dos Embeds",
     type: "API",
     vodUrl: "",
+    useForLiveTv: true,
     liveChannelsUrl: "https://reidosembeds.lat/api/channels",
     liveCategoriesUrl: "https://reidosembeds.lat/api/channels/categories",
     sandboxMode: "ads",
@@ -68,6 +71,8 @@ class AdminProviders {
 
     this.nameInput = document.getElementById("provider_name");
     this.vodUrlInput = document.getElementById("provider_vod_url");
+    this.useLiveTvCheckbox = document.getElementById("provider_use_livetv");
+    this.liveTvFields = document.getElementById("provider_livetv_fields");
     this.liveChannelsInput = document.getElementById("provider_live_channels_url");
     this.liveCategoriesInput = document.getElementById("provider_live_categories_url");
     this.iconInput = document.getElementById("provider_url_icon");
@@ -87,11 +92,23 @@ class AdminProviders {
     await this.fetchProviders();
     this.setupListeners();
     this.updateSlashIndicator();
+    this.syncLiveTvVisibility();
+  }
+
+  syncLiveTvVisibility() {
+    if (!this.liveTvFields || !this.useLiveTvCheckbox) return;
+    this.liveTvFields.hidden = !this.useLiveTvCheckbox.checked;
   }
 
   setupListeners() {
     if (this.form) {
       this.form.addEventListener("submit", (e) => this.handleSaveForm(e));
+    }
+
+    if (this.useLiveTvCheckbox) {
+      this.useLiveTvCheckbox.addEventListener("change", () =>
+        this.syncLiveTvVisibility(),
+      );
     }
 
     if (this.sandboxModeSelect) {
@@ -189,6 +206,7 @@ class AdminProviders {
       .map((prov, index) => {
         const vodUrl = prov.vodUrl || prov.url || "";
         const liveUrl = prov.liveChannelsUrl || "";
+        const hasLiveTv = prov.useForLiveTv !== false && Boolean(liveUrl);
         const isActive = prov.isActive !== false;
 
         let badgeColor = "success";
@@ -198,7 +216,7 @@ class AdminProviders {
         let icon = "fa-server";
         if (prov.type === "Embed") icon = "fa-play";
         if (prov.type === "Torrent") icon = "fa-magnet";
-        if (!vodUrl && liveUrl) icon = "fa-tv";
+        if (!vodUrl && hasLiveTv) icon = "fa-tv";
 
         return `
         <div class="card provider-card ${isActive ? "" : "provider-inactive"}">
@@ -224,7 +242,7 @@ class AdminProviders {
                 : ""
             }
             ${
-              liveUrl
+              hasLiveTv
                 ? `<p title="${escapeHtml(liveUrl)}"><strong>TV:</strong> ${escapeHtml(liveUrl)}</p>`
                 : ""
             }
@@ -232,7 +250,7 @@ class AdminProviders {
           <div class="provider-footer">
             <div class="provider-badges">
               ${vodUrl ? `<span class="badge ${badgeColor}">${escapeHtml(prov.type || "API")}</span>` : ""}
-              ${liveUrl ? '<span class="badge success">TV ao Vivo</span>' : ""}
+              ${hasLiveTv ? '<span class="badge success">TV ao Vivo</span>' : ""}
             </div>
             <span class="badge info">${escapeHtml(this.getSandboxLabel(prov))}</span>
           </div>
@@ -266,6 +284,10 @@ class AdminProviders {
     this.editingIndex = index;
     this.nameInput.value = provider.name || "";
     this.vodUrlInput.value = provider.vodUrl || provider.url || "";
+    this.useLiveTvCheckbox.checked =
+      provider.useForLiveTv !== undefined
+        ? Boolean(provider.useForLiveTv)
+        : Boolean(provider.liveChannelsUrl);
     this.liveChannelsInput.value = provider.liveChannelsUrl || "";
     this.liveCategoriesInput.value = provider.liveCategoriesUrl || "";
     this.iconInput.value = provider.icon || "";
@@ -277,6 +299,7 @@ class AdminProviders {
     this.sandboxCustomGroup.hidden = this.sandboxModeSelect.value !== "custom";
     this.isActiveCheckbox.checked = provider.isActive !== false;
 
+    this.syncLiveTvVisibility();
     this.formTitle.innerHTML = '<i class="fa-solid fa-pen"></i> Editar Provedor';
     this.btnSubmit.innerHTML = '<i class="fa-solid fa-check"></i> Salvar Alterações';
     this.btnCancelEdit.hidden = false;
@@ -288,6 +311,8 @@ class AdminProviders {
   resetFormMode() {
     this.editingIndex = null;
     this.form.reset();
+    this.useLiveTvCheckbox.checked = false;
+    this.syncLiveTvVisibility();
     this.isActiveCheckbox.checked = true;
     this.sandboxCustomGroup.hidden = true;
     this.formTitle.innerHTML = '<i class="fa-solid fa-plus"></i> Novo Provedor';
@@ -301,6 +326,7 @@ class AdminProviders {
 
     const name = this.nameInput.value.trim();
     const vodUrl = ensureTrailingSlash(this.vodUrlInput.value);
+    const useForLiveTv = this.useLiveTvCheckbox.checked;
     const liveChannelsUrl = this.liveChannelsInput.value.trim();
     const liveCategoriesUrl = this.liveCategoriesInput.value.trim();
 
@@ -309,9 +335,17 @@ class AdminProviders {
       return;
     }
 
-    if (!vodUrl && !liveChannelsUrl) {
+    if (useForLiveTv && !liveChannelsUrl) {
       showAdminToast(
-        "Preencha a URL de Filmes/Séries ou a URL de Canais ao Vivo.",
+        "Informe a URL de Canais (TV ao Vivo) ou desmarque a opção de TV ao Vivo.",
+        "warning",
+      );
+      return;
+    }
+
+    if (!vodUrl && !useForLiveTv) {
+      showAdminToast(
+        "Preencha a URL de Filmes/Séries ou ative a opção de TV ao Vivo.",
         "warning",
       );
       return;
@@ -340,8 +374,11 @@ class AdminProviders {
       id: existing?.id || `prov_${Date.now()}`,
       name,
       vodUrl,
-      liveChannelsUrl,
-      liveCategoriesUrl,
+      useForLiveTv,
+      liveChannelsUrl: useForLiveTv ? liveChannelsUrl : existing?.liveChannelsUrl || "",
+      liveCategoriesUrl: useForLiveTv
+        ? liveCategoriesUrl
+        : existing?.liveCategoriesUrl || "",
       icon: this.iconInput.value.trim(),
       type: this.typeSelect.value,
       sandboxMode,
@@ -397,10 +434,11 @@ class AdminProviders {
         addedCount += 1;
       } else {
         const current = this.providers[existingIndex];
-        if (!current.liveChannelsUrl) {
+        if (!current.liveChannelsUrl || current.useForLiveTv === false) {
           this.providers[existingIndex] = {
             ...current,
-            liveChannelsUrl: preset.liveChannelsUrl,
+            useForLiveTv: true,
+            liveChannelsUrl: current.liveChannelsUrl || preset.liveChannelsUrl,
             liveCategoriesUrl:
               current.liveCategoriesUrl || preset.liveCategoriesUrl,
           };

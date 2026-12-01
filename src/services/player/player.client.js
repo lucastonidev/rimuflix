@@ -96,7 +96,9 @@ export const getLiveTvProviders = async () => {
   const providers = await fetchRawActiveProviders();
 
   return providers
-    .filter((prov) => Boolean(prov.liveChannelsUrl))
+    .filter(
+      (prov) => prov.useForLiveTv !== false && Boolean(prov.liveChannelsUrl),
+    )
     .map((prov) => ({
       id: prov.id,
       name: prov.name,
