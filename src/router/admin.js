@@ -46,6 +46,14 @@ admin.get("/media", (req, res) => {
   res.render("admin/manage-media.ejs");
 });
 
+admin.get("/m3u", (req, res) => {
+  res.render("admin/m3u");
+});
+
+admin.get("/activity", (req, res) => {
+  res.render("admin/activity");
+});
+
 admin.get("/providers", (req, res) => {
   res.render("admin/providers");
 });
@@ -63,10 +71,11 @@ admin.get("/settings", (req, res) => {
 });
 
 admin.get("/auth/logout", (req, res) => {
-  // Limpa o cookie de sessão do admin
-  res.clearCookie("admin_session");
-  // Redireciona para a página de login do admin
-  res.redirect("/");
+  res.clearCookie("admin_access");
+  res.clearCookie("admin_refresh");
+  res.clearCookie("user_access");
+  res.clearCookie("user_refresh");
+  res.redirect("/login");
 });
 
 export { admin };

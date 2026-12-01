@@ -20,6 +20,16 @@
           <button id="btn-next-cat" class="cat-nav-btn"><i class="fa-solid fa-angle-right"></i></button>
         </div>
 
+        <div class="livetv-search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="search"
+            id="livetvSearchInput"
+            placeholder="Buscar canal ou categoria..."
+            autocomplete="off"
+          />
+        </div>
+
         <div id="channelList" class="channel-list custom-scroll">
           <div style="text-align: center; padding: 40px;">
             <div class="spinner"></div>
@@ -33,7 +43,7 @@
         <!-- Video Player Area -->
         <div class="video-wrapper">
           <div class="video-container" id="desktopVideoContainer">
-            <div class="video-inner">
+            <div class="video-inner" id="livePlayerContainer">
               <iframe id="livePlayer" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
             </div>
           </div>

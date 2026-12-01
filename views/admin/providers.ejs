@@ -14,115 +14,192 @@
 
       <header class="header">
         <div class="header-title">
-          <h1 class="page-title">Provedores de Streaming</h1>
+          <h1 class="page-title">Provedores de Streaming &amp; TV ao Vivo</h1>
         </div>
       </header>
 
       <div class="content-area">
-        <div class="grid grid-cols-3">
-          <!-- Formulário para Adicionar -->
-          <div class="card" style="grid-column: span 1; height: fit-content">
-            <h2 class="section-title">
+        <div class="providers-stack">
+          <!-- Formulário para Adicionar / Editar (em cima, largura total) -->
+          <div class="card">
+            <h2 class="section-title" id="provider-form-title">
               <i class="fa-solid fa-plus"></i> Novo Provedor
             </h2>
             <form id="form-add-provider">
-              <div class="form-group">
-                <label for="provider_name" class="form-label"
-                  >Nome do Provedor</label
-                >
-                <input
-                  type="text"
-                  id="provider_name"
-                  class="form-control"
-                  placeholder="Ex: Superflix API"
-                  required
-                />
-              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                  <label for="provider_name" class="form-label"
+                    >Nome do Provedor</label
+                  >
+                  <input
+                    type="text"
+                    id="provider_name"
+                    class="form-control"
+                    placeholder="Ex: Superflix"
+                    required
+                  />
+                </div>
 
-              <div class="form-group">
-                <label for="provider_url" class="form-label"
-                  >URL Base ou Endpoint</label
-                >
-                <input
-                  type="url"
-                  id="provider_url"
-                  class="form-control"
-                  placeholder="https://api.superflix.com/..."
-                  required
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="provider_url_icon" class="form-label"
-                  >URL do Ícone</label
-                >
-                <input
-                  type="url"
-                  id="provider_url_icon"
-                  class="form-control"
-                  placeholder="https://api.superflix.com/icon.png"
-                  required
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="provider_type" class="form-label"
-                  >Tipo de Integração</label
-                >
-                <div class="select-wrapper">
-                  <select id="provider_type" class="form-control" required>
-                    <option value="API">API (JSON)</option>
-                    <option value="Embed">Iframe (Embed)</option>
-                    <option value="Torrent">Motor de Torrent</option>
-                  </select>
-                  <i class="fa-solid fa-chevron-down"></i>
+                <div class="form-group">
+                  <label for="provider_type" class="form-label"
+                    >Tipo de Integração (VOD)</label
+                  >
+                  <div class="select-wrapper">
+                    <select id="provider_type" class="form-control" required>
+                      <option value="API">API (JSON)</option>
+                      <option value="Embed">Iframe (Embed)</option>
+                      <option value="Torrent">Motor de Torrent</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down"></i>
+                  </div>
                 </div>
               </div>
 
-              <div class="form-group">
-                <label for="provider_sandbox_mode" class="form-label"
-                  >Sandbox do iframe</label
-                >
-                <div class="select-wrapper">
-                  <select id="provider_sandbox_mode" class="form-control">
-                    <option value="ads">Bloquear propaganda</option>
-                    <option value="none">Não bloquear</option>
-                    <option value="custom">Personalizado</option>
-                  </select>
-                  <i class="fa-solid fa-chevron-down"></i>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                  <label for="provider_vod_url" class="form-label"
+                    >URL Filmes / Séries / Animes</label
+                  >
+                  <div class="url-slash-wrapper">
+                    <input
+                      type="url"
+                      id="provider_vod_url"
+                      class="form-control"
+                      placeholder="https://superflixapi.boats/"
+                    />
+                    <button
+                      type="button"
+                      id="btn-fix-slash"
+                      class="btn-inline-fix"
+                      hidden
+                      title="Adicionar / no final"
+                    >
+                      + /
+                    </button>
+                  </div>
+                  <small class="form-help" id="vod-url-slash-hint">
+                    Opcional se for apenas TV ao Vivo. URLs base recebem <code>/</code> no final automaticamente.
+                  </small>
                 </div>
-                <small class="form-help"
-                  >Limita pop-ups e permissões do player.</small
-                >
+
+                <div class="form-group">
+                  <label for="provider_url_icon" class="form-label"
+                    >URL do Ícone (Opcional)</label
+                  >
+                  <input
+                    type="url"
+                    id="provider_url_icon"
+                    class="form-control"
+                    placeholder="https://exemplo.com/icon.png"
+                  />
+                </div>
               </div>
 
-              <div class="form-group" id="provider_sandbox_custom_group" hidden>
-                <label for="provider_sandbox_tokens" class="form-label"
-                  >Atributos personalizados</label
-                >
-                <input
-                  type="text"
-                  id="provider_sandbox_tokens"
-                  class="form-control"
-                  placeholder="allow-scripts, allow-same-origin"
-                />
-                <small class="form-help"
-                  >Separe os tokens por vírgula, sem espaços dentro do token.</small
-                >
+              <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                  <label for="provider_live_channels_url" class="form-label"
+                    >URL de Canais (TV ao Vivo)</label
+                  >
+                  <input
+                    type="url"
+                    id="provider_live_channels_url"
+                    class="form-control"
+                    placeholder="https://superflixapi.boats/lista?category=canais&amp;format=json"
+                  />
+                  <small class="form-help">
+                    Endpoint JSON que retorna os canais ao vivo deste provedor.
+                  </small>
+                </div>
+
+                <div class="form-group">
+                  <label for="provider_live_categories_url" class="form-label"
+                    >URL de Categorias (TV ao Vivo - Opcional)</label
+                  >
+                  <input
+                    type="url"
+                    id="provider_live_categories_url"
+                    class="form-control"
+                    placeholder="https://superflixapi.boats/lista?category=channel_categories&amp;format=json"
+                  />
+                  <small class="form-help">
+                    Usada para ordenação/nomes; categorias sem canais são ocultadas automaticamente.
+                  </small>
+                </div>
               </div>
 
-              <button type="submit" class="btn btn-primary w-full mt-4">
-                <i class="fa-solid fa-save"></i> Adicionar Provedor
-              </button>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="form-group">
+                  <label for="provider_sandbox_mode" class="form-label"
+                    >Sandbox do iframe</label
+                  >
+                  <div class="select-wrapper">
+                    <select id="provider_sandbox_mode" class="form-control">
+                      <option value="ads">Bloquear propaganda</option>
+                      <option value="none">Não bloquear</option>
+                      <option value="custom">Personalizado</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down"></i>
+                  </div>
+                  <small class="form-help"
+                    >Aplicado tanto no Watch quanto nos iframes da TV ao Vivo.</small
+                  >
+                </div>
+
+                <div class="form-group" id="provider_sandbox_custom_group" hidden>
+                  <label for="provider_sandbox_tokens" class="form-label"
+                    >Atributos personalizados</label
+                  >
+                  <input
+                    type="text"
+                    id="provider_sandbox_tokens"
+                    class="form-control"
+                    placeholder="allow-scripts, allow-same-origin"
+                  />
+                  <small class="form-help"
+                    >Separe os tokens por vírgula, sem espaços dentro do token.</small
+                  >
+                </div>
+              </div>
+
+              <div class="provider-bottom-bar">
+                <label class="provider-checkbox-label">
+                  <input type="checkbox" id="provider_is_active" checked />
+                  <span>Provedor ativo</span>
+                </label>
+
+                <div class="provider-form-actions">
+                  <button
+                    type="button"
+                    id="btn-cancel-edit"
+                    class="btn btn-secondary"
+                    hidden
+                  >
+                    <i class="fa-solid fa-xmark"></i> Cancelar Edição
+                  </button>
+                  <button type="submit" id="btn-submit-provider" class="btn btn-primary">
+                    <i class="fa-solid fa-save"></i> Adicionar Provedor
+                  </button>
+                </div>
+              </div>
             </form>
           </div>
 
-          <!-- Grid de Provedores Ativos -->
-          <div style="grid-column: span 2">
-            <h2 class="section-title mb-6">
-              <i class="fa-solid fa-server"></i> Provedores Ativos
-            </h2>
-            <div id="providers-grid" class="grid grid-cols-2">
+          <!-- Grid de Provedores Ativos (embaixo, largura total) -->
+          <div class="card">
+            <div class="providers-list-header mb-6">
+              <h2 class="section-title" style="margin-bottom: 0; border-bottom: 0; padding-bottom: 0;">
+                <i class="fa-solid fa-server"></i> Provedores Configurados
+              </h2>
+              <button
+                type="button"
+                id="btn-seed-livetv-defaults"
+                class="btn btn-secondary"
+                title="Adicionar ou atualizar os provedores padrão de TV ao Vivo"
+              >
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Carregar Padrões TV ao Vivo
+              </button>
+            </div>
+            <div id="providers-grid" class="providers-grid">
               <p style="color: var(--text-secondary)">
                 Carregando provedores...
               </p>

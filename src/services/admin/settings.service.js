@@ -1,18 +1,16 @@
-import { supabase } from "../../config/supabase.js";
+import { supabaseAdmin } from "../../config/supabase.js";
 
 export const getSettings = async () => {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from("app_settings")
-    .select("tmdb_api_key, ads_blocker, default_theme")
+    .select("ads_blocker, default_theme")
     .eq("id", "global")
     .single();
 
-  // Se não encontrar (PGRST116), retornamos as configurações padrão
   if (error && error.code !== "PGRST116") throw new Error(error.message);
 
   return (
     data || {
-      tmdb_api_key: "",
       ads_blocker: true,
       default_theme: "dark",
     }
@@ -20,22 +18,22 @@ export const getSettings = async () => {
 };
 
 export const updateSettings = async (settingsData) => {
-  const { data, error } = await supabase
+  const payload = {
+    id: "global",
+    default_theme: settingsData.default_theme || "dark",
+    updated_at: new Date(),
+  };
+
+  if (typeof settingsData.ads_blocker === "boolean") {
+    payload.ads_blocker = settingsData.ads_blocker;
+  }
+
+  const { data, error } = await supabaseAdmin
     .from("app_settings")
-    .upsert(
-      [
-        {
-          id: "global",
-          tmdb_api_key: settingsData.tmdb_api_key,
-          ads_blocker: settingsData.ads_blocker,
-          default_theme: settingsData.default_theme,
-          updated_at: new Date(),
-        },
-      ],
-      { onConflict: "id" },
-    )
-    .select();
+    .upsert([payload], { onConflict: "id" })
+    .select("ads_blocker, default_theme")
+    .single();
 
   if (error) throw new Error(error.message);
-  return data[0];
+  return data;
 };

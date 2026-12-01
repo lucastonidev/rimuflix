@@ -59,13 +59,15 @@ class WatchPage {
 
   async fetchOptionPlayerTv() {
     try {
-
       const response = await this.api.getAllPlayerTv(
         this.id,
         this.tv.currentSeason,
         this.tv.currentEpisode,
+        this.data?.name || this.data?.title || "",
+        this.data?.poster_path
+          ? this.data.poster_path.split("/").pop().split(".")[0]
+          : "",
       );
-      // Mesma proteção para a busca de séries
       this.players = response?.data || [];
     } catch (error) {
       this.players = [];

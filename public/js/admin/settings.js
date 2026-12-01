@@ -1,8 +1,11 @@
+import { showAdminToast } from "./toast.js";
+
 class AdminSettings {
   constructor() {
     this.form = document.getElementById("form-settings");
-    this.inputTmdbKey = document.getElementById("tmdb_api_key");
     this.selectTheme = document.getElementById("default_theme");
+    this.checkboxAds = document.getElementById("ads_blocker");
+    this.btnSave = document.getElementById("btn-save-settings");
 
     this.init();
   }
@@ -21,20 +24,31 @@ class AdminSettings {
       const result = await response.json();
 
       if (result.success && result.data) {
-        this.inputTmdbKey.value = result.data.tmdb_api_key || "";
-        this.selectTheme.value = result.data.default_theme || "dark";
+        if (this.selectTheme) {
+          this.selectTheme.value = result.data.default_theme || "dark";
+        }
+        if (this.checkboxAds) {
+          this.checkboxAds.checked = result.data.ads_blocker !== false;
+        }
       }
     } catch (error) {
       console.error("Erro ao carregar configurações:", error);
+      showAdminToast("Falha ao carregar configurações.", "error");
     }
   }
 
   async handleSaveSettings(e) {
     e.preventDefault();
 
+    const originalText = this.btnSave ? this.btnSave.innerHTML : "";
+    if (this.btnSave) {
+      this.btnSave.disabled = true;
+      this.btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+    }
+
     const payload = {
-      tmdb_api_key: this.inputTmdbKey.value.trim(),
       default_theme: this.selectTheme.value,
+      ads_blocker: this.checkboxAds ? this.checkboxAds.checked : true,
     };
 
     try {
@@ -47,13 +61,18 @@ class AdminSettings {
       const result = await response.json();
 
       if (result.success) {
-        alert("Configurações salvas com sucesso!");
+        showAdminToast("Configurações salvas com sucesso!", "success");
       } else {
-        alert("Erro ao salvar: " + result.error);
+        showAdminToast("Erro ao salvar: " + result.error, "error");
       }
     } catch (error) {
       console.error("Erro na comunicação:", error);
-      alert("Falha de conexão ao salvar as configurações.");
+      showAdminToast("Falha de conexão ao salvar as configurações.", "error");
+    } finally {
+      if (this.btnSave) {
+        this.btnSave.disabled = false;
+        this.btnSave.innerHTML = originalText;
+      }
     }
   }
 }

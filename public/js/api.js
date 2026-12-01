@@ -67,14 +67,23 @@ class ApiService {
   }
 
   async getAllPlayerMovie(id, title = "", idPoster = "") {
-    const query = title ? `?title=${encodeURIComponent(title)}` : "";
-    const query2 = idPoster ? `&idPoster=${encodeURIComponent(idPoster)}` : "";
-    return await this.fetchWithCache(`/api/v1/player/movie/${id}${query}${query2}`, 0);
+    const params = new URLSearchParams();
+    if (title) params.set("title", title);
+    if (idPoster) params.set("idPoster", idPoster);
+    const qs = params.toString();
+    return await this.fetchWithCache(
+      `/api/v1/player/movie/${id}${qs ? `?${qs}` : ""}`,
+      0,
+    );
   }
 
-  async getAllPlayerTv(id, season, episode) {
+  async getAllPlayerTv(id, season, episode, title = "", idPoster = "") {
+    const params = new URLSearchParams();
+    if (title) params.set("title", title);
+    if (idPoster) params.set("idPoster", idPoster);
+    const qs = params.toString();
     return await this.fetchWithCache(
-      `/api/v1/player/tv/${id}/${season}/${episode}`,
+      `/api/v1/player/tv/${id}/${season}/${episode}${qs ? `?${qs}` : ""}`,
       0,
     );
   }

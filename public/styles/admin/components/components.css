@@ -153,9 +153,18 @@
   width: 100%;
 }
 
+.select-wrapper select,
+.select-wrapper .form-control {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
 .select-wrapper i {
   position: absolute;
-  right: 16px;
+  right: 14px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-secondary);

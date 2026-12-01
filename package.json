@@ -1,6 +1,6 @@
 {
   "name": "rimuflix",
-  "version": "1.0.6",
+  "version": "2.0.0",
   "description": "app de ver filmes e muito mais de graça.",
   "main": "main.js",
   "homepage": "https://github.com/rimublinda/rimuflix",
@@ -15,7 +15,8 @@
     "electron": "electron main.js",
     "electron:build:win": "electron-builder --win --x64 --publish always",
     "electron:build:linux": "electron-builder --linux deb",
-    "electron:build:appimage": "electron-builder --linux AppImage"
+    "electron:build:appimage": "electron-builder --linux AppImage",
+    "test": "node --test tests/*.test.js"
   },
   "build": {
     "appId": "com.rimublinda.rimuflix",

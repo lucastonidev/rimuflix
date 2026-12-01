@@ -5,7 +5,9 @@ export const GetTvPlayerLinks = async (req, res) => {
     const data = await getTvPlayerLinksService.getAllEmbedLink(
       req.params.id,
       req.params.season,
-      req.params.episode
+      req.params.episode,
+      req.query.title || "",
+      req.query.idPoster || "",
     );
 
     return res.status(200).json({

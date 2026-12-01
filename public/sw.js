@@ -1,5 +1,5 @@
 // Mude a versão aqui (ex: v2, v3) sempre que quiser forçar a limpeza e atualização
-const CACHE_NAME = "rimuflix-static-v3";
+const CACHE_NAME = "rimuflix-static-v4";
 
 const STATIC_ASSETS = [
   "/",

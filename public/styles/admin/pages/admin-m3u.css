@@ -1,0 +1,129 @@
+@import "../layout.css";
+@import "../components/components.css";
+@import "../components/modal.css";
+@import "../components/header.css";
+@import "../../responsive/admin-responsive.css";
+
+.m3u-grid-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.m3u-search-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+}
+
+.m3u-search-group > input.form-control {
+  min-width: 220px;
+  flex: 2;
+}
+
+.m3u-search-group > .select-wrapper {
+  min-width: 170px;
+  flex: 1;
+}
+
+.table-wrapper {
+  background-color: var(--tertiary-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  padding: 14px 16px;
+  background-color: rgba(15, 15, 15, 0.95);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.url-cell {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  font-family: monospace;
+  font-size: 0.78rem;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border-color);
+  background: rgba(20, 20, 20, 0.4);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pagination-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.actions-inline {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-box.modal-wide {
+  max-width: 640px;
+}
+
+.modal-box.modal-wide .modal-body {
+  text-align: left;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+.tmdb-lookup-row {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .content-area {
+    padding: 16px !important;
+  }
+
+  .grid-cols-3,
+  .grid-cols-2 {
+    grid-template-columns: 1fr !important;
+  }
+}

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/styles/admin/global.css" />
+    <link rel="stylesheet" href="/styles/admin/pages/admin-m3u.css" />
+    <title>Gerenciar IPTV / M3U | Admin Rimuflix</title>
+  </head>
+
+  <body>
+    <%- include('../partials/admin/sidebar') %>
+    <main class="main-content">
+      <%- include('../partials/admin/menu-mobile') %>
+
+      <header class="header">
+        <div class="header-title">
+          <h1 class="page-title">Gerenciador IPTV / M3U</h1>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <div
+          id="m3u-migration-warning"
+          class="card mb-6"
+          hidden
+          style="border-color: rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.08);"
+        >
+          <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #facc15; margin-top: 3px;"></i>
+            <div style="font-size: 0.9rem; line-height: 1.5;">
+              <strong style="color: #fde047;">Atualização pendente no banco Supabase (v2.0.0)</strong>
+              <p style="color: var(--text-secondary); margin-top: 4px;">
+                Execute a migração <code>supabase/migrations/20261201000000_v2_schema_updates.sql</code> no SQL Editor do Supabase para liberar o filtro de importação, vínculo com TMDB ID e adição manual avulsa.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 1: Playlists M3U -->
+        <div class="card mb-6">
+          <h2 class="section-title">
+            <i class="fa-solid fa-link"></i> Adicionar Lista IPTV (M3U)
+          </h2>
+          <form id="form-add-playlist">
+            <div class="grid grid-cols-3 gap-4">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="playlist_name">Nome da Lista</label>
+                <input
+                  id="playlist_name"
+                  class="form-control"
+                  placeholder="Ex: Lista Principal"
+                  required
+                />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="playlist_url">URL da Lista (.m3u)</label>
+                <input
+                  id="playlist_url"
+                  type="url"
+                  class="form-control"
+                  placeholder="https://exemplo.com/lista.m3u"
+                  required
+                />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="playlist_import_mode">O que importar</label>
+                <div class="select-wrapper">
+                  <select id="playlist_import_mode" class="form-control">
+                    <option value="all">Tudo (TV, Filmes e Séries)</option>
+                    <option value="live">Somente Canais ao Vivo</option>
+                    <option value="movie">Somente Filmes</option>
+                    <option value="series">Somente Séries</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-end mt-4">
+              <button type="submit" id="btn-submit-playlist" class="btn btn-primary">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Importar Lista M3U
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrapper mb-6">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Lista</th>
+                  <th>Importação</th>
+                  <th>Status</th>
+                  <th>Itens</th>
+                  <th>Última Verificação</th>
+                  <th style="text-align: right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="playlists-table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: var(--text-secondary);">
+                    Carregando listas...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 2: Gerenciador de Itens IPTV (m3u_media) -->
+        <div class="card mb-6">
+          <div class="flex justify-between items-center mb-6" style="flex-wrap: wrap; gap: 12px;">
+            <h2 class="section-title" style="margin-bottom: 0; border-bottom: 0; padding-bottom: 0;">
+              <i class="fa-solid fa-film"></i> Filmes, Séries &amp; Canais IPTV
+            </h2>
+            <button type="button" id="btn-new-m3u-item" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> Adicionar Item IPTV
+            </button>
+          </div>
+
+          <div class="m3u-grid-filters">
+            <div class="m3u-search-group">
+              <input
+                type="search"
+                id="m3u-filter-search"
+                class="form-control"
+                placeholder="Buscar por título ou TMDB ID..."
+              />
+              <div class="select-wrapper" style="max-width: 200px;">
+                <select id="m3u-filter-type" class="form-control">
+                  <option value="">Todos os tipos</option>
+                  <option value="movie">Filmes</option>
+                  <option value="series">Séries</option>
+                  <option value="live">TV ao Vivo</option>
+                </select>
+                <i class="fa-solid fa-chevron-down"></i>
+              </div>
+              <div class="select-wrapper" style="max-width: 220px;">
+                <select id="m3u-filter-playlist" class="form-control">
+                  <option value="">Todas as origens</option>
+                  <option value="manual">Adicionados manualmente</option>
+                </select>
+                <i class="fa-solid fa-chevron-down"></i>
+              </div>
+            </div>
+            <button type="button" id="btn-search-m3u-items" class="btn btn-secondary">
+              <i class="fa-solid fa-magnifying-glass"></i> Filtrar
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Tipo</th>
+                  <th>Categoria</th>
+                  <th>TMDB ID</th>
+                  <th>Temp / Ep</th>
+                  <th>Stream</th>
+                  <th>Status</th>
+                  <th style="text-align: right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="m3u-media-table-body">
+                <tr>
+                  <td colspan="8" style="text-align: center; color: var(--text-secondary);">
+                    Carregando mídias IPTV...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination-bar">
+            <span id="m3u-pagination-info" style="color: var(--text-secondary); font-size: 0.85rem;">
+              0 itens
+            </span>
+            <div class="pagination-actions">
+              <button type="button" id="btn-m3u-prev" class="btn btn-outline" style="padding: 8px 14px;" disabled>
+                <i class="fa-solid fa-chevron-left"></i> Anterior
+              </button>
+              <button type="button" id="btn-m3u-next" class="btn btn-outline" style="padding: 8px 14px;" disabled>
+                Próxima <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal de Criar / Editar Item M3U -->
+    <div class="modal-overlay" id="m3u-item-modal">
+      <div class="modal-box modal-wide">
+        <div class="modal-header">
+          <h3 class="modal-title" id="m3u-modal-title">Adicionar Item IPTV</h3>
+          <button type="button" class="modal-close-icon" id="close-m3u-modal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="form-m3u-item">
+            <input type="hidden" id="item_id" />
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="form-group">
+                <label class="form-label" for="item_type">Tipo</label>
+                <div class="select-wrapper">
+                  <select id="item_type" class="form-control" required>
+                    <option value="movie">Filme</option>
+                    <option value="series">Série</option>
+                    <option value="live">TV ao Vivo</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="item_tmdb_id">TMDB ID (Opcional)</label>
+                <div class="tmdb-lookup-row">
+                  <input
+                    type="text"
+                    id="item_tmdb_id"
+                    class="form-control"
+                    placeholder="Ex: 533535"
+                  />
+                  <button type="button" id="btn-item-lookup-tmdb" class="btn btn-secondary" style="padding: 10px 14px;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="item_title">Título</label>
+              <input id="item_title" class="form-control" required placeholder="Nome do filme, episódio ou canal" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="item_stream_url">URL do Stream (.m3u8 / .mp4 / .ts)</label>
+              <input id="item_stream_url" type="url" class="form-control" required placeholder="https://..." />
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="form-group">
+                <label class="form-label" for="item_category">Categoria / Áudio</label>
+                <input id="item_category" class="form-control" placeholder="Ex: Filmes | Dublados" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="item_poster_url">URL da Capa / Logo (Opcional)</label>
+                <input id="item_poster_url" type="url" class="form-control" placeholder="https://image.tmdb.org/..." />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4" id="item_series_fields" hidden>
+              <div class="form-group">
+                <label class="form-label" for="item_season">Temporada</label>
+                <input id="item_season" type="number" min="0" class="form-control" placeholder="Ex: 1" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="item_episode">Episódio</label>
+                <input id="item_episode" type="number" min="0" class="form-control" placeholder="Ex: 1" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" id="item_active" checked style="width: 18px; height: 18px; accent-color: var(--accent);" />
+                <span>Item ativo no catálogo</span>
+              </label>
+            </div>
+
+            <button type="submit" id="btn-save-m3u-item" class="btn btn-primary w-full">
+              <i class="fa-solid fa-save"></i> Salvar Item IPTV
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/js/admin/layout.js"></script>
+    <script type="module" src="/js/admin/m3u.js"></script>
+  </body>
+</html>

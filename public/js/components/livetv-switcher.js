@@ -1,7 +1,7 @@
-export function renderPlayerSwitcher(players, videoWrapper, livePlayerIframe) {
+export function renderPlayerSwitcher(players, videoWrapper, onSelectPlayer) {
   let switcherContainer = document.getElementById("livetv-player-switcher");
 
-  if (players.length === 0) {
+  if (!players || players.length === 0) {
     if (switcherContainer) switcherContainer.remove();
     return;
   }
@@ -13,31 +13,33 @@ export function renderPlayerSwitcher(players, videoWrapper, livePlayerIframe) {
     videoWrapper.appendChild(switcherContainer);
   }
 
-  let buttonsHtml = players
-    .map(
-      (player, index) => `
-    <button class="player-option ${index === 0 ? "active" : ""}" data-url="${player.url}">
-      <i class="fa-solid fa-server"></i> ${player.title}
-    </button>
-  `,
-    )
-    .join("");
+  const header = document.createElement("div");
+  header.className = "player-switcher__header";
+  header.innerHTML = '<h3><i class="fa-solid fa-rotate"></i> Trocar Player</h3>';
 
-  switcherContainer.innerHTML = `
-    <div class="player-switcher__header">
-      <h3><i class="fa-solid fa-rotate"></i> Trocar Player</h3>
-    </div>
-    <div class="player-switcher__list">
-      ${buttonsHtml}
-    </div>
-  `;
+  const list = document.createElement("div");
+  list.className = "player-switcher__list";
 
-  const btns = switcherContainer.querySelectorAll(".player-option");
-  btns.forEach((btn) => {
+  players.forEach((player, index) => {
+    const btn = document.createElement("button");
+    btn.className = `player-option ${index === 0 ? "active" : ""}`;
+    btn.type = "button";
+
+    const icon = document.createElement("i");
+    icon.className =
+      player.type === "m3u" ? "fa-solid fa-tower-broadcast" : "fa-solid fa-server";
+
+    btn.append(icon, document.createTextNode(` ${player.title || `Servidor ${index + 1}`}`));
+
     btn.addEventListener("click", () => {
-      btns.forEach((b) => b.classList.remove("active"));
+      list.querySelectorAll(".player-option").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      livePlayerIframe.src = btn.getAttribute("data-url");
+      onSelectPlayer(player);
     });
+
+    list.appendChild(btn);
   });
+
+  switcherContainer.innerHTML = "";
+  switcherContainer.append(header, list);
 }

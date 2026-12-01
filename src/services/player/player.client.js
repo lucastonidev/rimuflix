@@ -1,28 +1,50 @@
 import { supabaseAdmin } from "../../config/supabase.js";
+import {
+  ensureTrailingSlash,
+  normalizeProvider,
+} from "../admin/providers.service.js";
 
-/**
- * Função auxiliar privada para trocar as variáveis nas URLs dos provedores
- */
-const formatProviderUrl = (url, id, season = "", episode = "") => {
+const hasTemplatePlaceholders = (url) =>
+  /\{(id|tmdb_id|season|episode)\}/i.test(url);
+
+export const buildVodEmbedUrl = (
+  rawUrl,
+  { id, mediaType = "movie", name = "", season = "", episode = "" },
+) => {
+  const url = String(rawUrl || "").trim();
   if (!url) return "";
-  return url
-    .replace(/{id}/g, id)
-    .replace(/{tmdb_id}/g, id)
-    .replace(/{season}/g, season)
-    .replace(/{episode}/g, episode);
+
+  if (hasTemplatePlaceholders(url)) {
+    return url
+      .replace(/\{id\}/gi, id)
+      .replace(/\{tmdb_id\}/gi, id)
+      .replace(/\{season\}/gi, season ?? "")
+      .replace(/\{episode\}/gi, episode ?? "");
+  }
+
+  const baseUrl = ensureTrailingSlash(url);
+  const isMegaEmbed = String(name || "").trim().toLowerCase() === "megaembed";
+
+  if (mediaType === "tv") {
+    if (season && episode) {
+      return isMegaEmbed
+        ? `${baseUrl}${id}/${season}/${episode}`
+        : `${baseUrl}serie/${id}/${season}/${episode}`;
+    }
+    return isMegaEmbed ? `${baseUrl}${id}` : `${baseUrl}serie/${id}`;
+  }
+
+  return isMegaEmbed ? `${baseUrl}${id}` : `${baseUrl}filme/${id}`;
 };
 
-/**
- * Formata o ícone baseado no tipo do provedor
- */
 const getProviderIcon = (type, icon) => {
-  if (type === "Torrent") {
+  if (type === "Torrent" && !icon) {
     return '<i class="fa-solid fa-magnet"></i>';
   }
   return icon;
 };
 
-const getSandboxAttribute = (provider) => {
+export const getSandboxAttribute = (provider) => {
   if (provider.sandboxMode === "ads") {
     return "allow-scripts allow-same-origin";
   }
@@ -34,27 +56,54 @@ const getSandboxAttribute = (provider) => {
   return "";
 };
 
-/**
- * Busca todos os provedores 
- */
-export const getAllProviders = async (id) => {
+const fetchRawActiveProviders = async () => {
   const { data: appSettings, error } = await supabaseAdmin
     .from("app_settings")
-    .select("*");
+    .select("active_providers")
+    .eq("id", "global")
+    .maybeSingle();
+
   if (error) throw error;
-  const providers = appSettings?.[0]?.active_providers || [];
 
-  return providers.map((prov) => {
-    const hasNoAdsLabel =
-      prov.sandboxMode === "ads" &&
-      !String(prov.name || "").endsWith("| no Ads");
+  return (appSettings?.active_providers || [])
+    .map(normalizeProvider)
+    .filter((prov) => prov.isActive !== false);
+};
 
-    return {
-      title: hasNoAdsLabel ? `${prov.name} | no Ads` : prov.name,
-      icon: getProviderIcon(prov.type, prov.icon),
-      embed: prov.url ? formatProviderUrl(prov.url, id) : null,
-      type: prov.type,
+export const getAllProviders = async () => {
+  const providers = await fetchRawActiveProviders();
+
+  return providers
+    .filter((prov) => Boolean(prov.vodUrl))
+    .map((prov) => {
+      const hasNoAdsLabel =
+        prov.sandboxMode === "ads" &&
+        !String(prov.name || "").endsWith("| no Ads");
+
+      return {
+        id: prov.id,
+        rawName: prov.name,
+        title: hasNoAdsLabel ? `${prov.name} | no Ads` : prov.name,
+        icon: getProviderIcon(prov.type, prov.icon),
+        embed: prov.vodUrl,
+        type: prov.type,
+        sandbox: getSandboxAttribute(prov),
+      };
+    });
+};
+
+export const getLiveTvProviders = async () => {
+  const providers = await fetchRawActiveProviders();
+
+  return providers
+    .filter((prov) => Boolean(prov.liveChannelsUrl))
+    .map((prov) => ({
+      id: prov.id,
+      name: prov.name,
+      icon: prov.icon,
+      liveChannelsUrl: prov.liveChannelsUrl,
+      liveCategoriesUrl: prov.liveCategoriesUrl,
       sandbox: getSandboxAttribute(prov),
-    };
-  });
+      sandboxMode: prov.sandboxMode,
+    }));
 };

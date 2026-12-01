@@ -2,6 +2,7 @@ import ApiService from "../api.js";
 import { createMediaCard } from "../components/media-card.js";
 import { showToastGlobal } from "../utils/utils.js";
 import * as listService from "../components/list-service.js";
+import { exportTitlesToTxt } from "../utils/list-export.js";
 
 class PlaylistPage {
   constructor() {
@@ -92,6 +93,9 @@ class PlaylistPage {
       </button>
       <button class="btn-secondary playlist-btn-action" id="btn-share-playlist">
         <i class="fa-solid fa-share-nodes"></i> Compartilhar
+      </button>
+      <button class="btn-secondary playlist-btn-action" id="btn-export-playlist" title="Exportar lista em .txt">
+        <i class="fa-solid fa-file-export"></i> Exportar (.txt)
       </button>
     `;
 
@@ -187,6 +191,25 @@ class PlaylistPage {
           // Ignora erros se o utilizador cancelar a partilha nativa
           console.error("Partilha cancelada ou não suportada.", err);
         }
+      });
+
+    // ==========================================
+    // 2.5 OUVINTE DO BOTÃO "EXPORTAR (.TXT)"
+    // ==========================================
+    document
+      .getElementById("btn-export-playlist")
+      ?.addEventListener("click", () => {
+        const titles = this.mediaCache.map(
+          (entry) => entry.media?.title || entry.media?.name || "",
+        );
+        if (!exportTitlesToTxt(this.listData.name, titles)) {
+          showToastGlobal(
+            "A lista está vazia ou os títulos ainda estão carregando.",
+            "warning",
+          );
+          return;
+        }
+        showToastGlobal("Lista exportada em .txt!", "success");
       });
 
     // ==========================================

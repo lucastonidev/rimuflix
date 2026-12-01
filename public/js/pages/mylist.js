@@ -1,8 +1,11 @@
 import * as listService from "../components/list-service.js";
 import { showToastGlobal } from "../utils/utils.js";
+import ApiService from "../api.js";
+import { exportTitlesToTxt } from "../utils/list-export.js";
 
 export default class MyList {
   constructor() {
+    this.api = new ApiService();
     this.gridContainer = document.getElementById("folders-grid");
     this.actionsContainer = document.getElementById("mylist-actions");
     this.allLists = [];
@@ -183,16 +186,20 @@ export default class MyList {
         ? '<span class="privacy-badge public"><i class="fa-solid fa-earth-americas"></i> Pública</span>'
         : '<span class="privacy-badge"><i class="fa-solid fa-lock"></i> Privada</span>';
 
+      const exportBtnHtml = `<button class="btn-export-folder" data-id="${list.id}" title="Exportar lista em .txt"><i class="fa-solid fa-file-export"></i></button>`;
       const deleteBtnHtml = !isFavorite
         ? `<button class="btn-delete-folder" data-id="${list.id}" title="Excluir Lista"><i class="fa-solid fa-trash"></i></button>`
-        : "<div></div>";
+        : "";
 
       card.innerHTML = `
         <div class="folder-header">
           <div class="folder-icon">
             <i class="fa-solid ${iconClass}"></i>
           </div>
-          ${deleteBtnHtml}
+          <div class="folder-actions">
+            ${exportBtnHtml}
+            ${deleteBtnHtml}
+          </div>
         </div>
         <div class="folder-info">
           <h3>${list.name}</h3>
@@ -204,9 +211,22 @@ export default class MyList {
       `;
 
       card.addEventListener("click", (e) => {
-        if (e.target.closest(".btn-delete-folder")) return;
+        if (
+          e.target.closest(".btn-delete-folder") ||
+          e.target.closest(".btn-export-folder")
+        ) {
+          return;
+        }
         window.location.href = `/playlist/${list.id}`;
       });
+
+      const exportBtn = card.querySelector(".btn-export-folder");
+      if (exportBtn) {
+        exportBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await this.exportList(list, exportBtn);
+        });
+      }
 
       const deleteBtn = card.querySelector(".btn-delete-folder");
       if (deleteBtn) {
@@ -224,6 +244,42 @@ export default class MyList {
 
       this.gridContainer.appendChild(card);
     });
+  }
+
+  async exportList(list, button) {
+    if (!list.items || list.items.length === 0) {
+      showToastGlobal("Esta lista está vazia.", "warning");
+      return;
+    }
+
+    const originalHtml = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+    try {
+      const results = await Promise.allSettled(
+        list.items.map((item) => this.api.GetById(item.media_type, item.media_id)),
+      );
+
+      const titles = results.map((res, index) => {
+        if (res.status === "fulfilled" && res.value?.data) {
+          return res.value.data.title || res.value.data.name || "";
+        }
+        return `TMDB ${list.items[index].media_id}`;
+      });
+
+      if (exportTitlesToTxt(list.name, titles)) {
+        showToastGlobal(`Lista "${list.name}" exportada em .txt!`, "success");
+      } else {
+        showToastGlobal("Não foi possível exportar os títulos.", "error");
+      }
+    } catch (error) {
+      console.error("Erro ao exportar lista:", error);
+      showToastGlobal("Erro ao exportar a lista.", "error");
+    } finally {
+      button.disabled = false;
+      button.innerHTML = originalHtml;
+    }
   }
 
   async deleteList(listId) {

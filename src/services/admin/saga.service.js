@@ -8,11 +8,12 @@ export const addSagaService = async (id, name, type, image) => {
       .select();
 
     if (error) throw new Error(error.message);
-  
-    console.log(data, error);
-    
 
-    return { success: true, message: "Saga salva com sucesso!", data: data[0] };
+    return {
+      success: true,
+      message: "Saga salva com sucesso!",
+      data: data?.[0] || null,
+    };
   } catch (error) {
     return { success: false, error: error.message };
   }
@@ -27,11 +28,11 @@ export const getSagaService = async () => {
 
     if (error) throw new Error(error.message);
 
-      if (sagas == null || sagas.length === 0) {
-        return { success: false, error: "Nenhuma saga encontrada."};
-      }
-
-    return { success: true, message: "Sagas encontradas com sucesso!", data: sagas };
+    return {
+      success: true,
+      message: "Sagas encontradas com sucesso!",
+      data: sagas || [],
+    };
   } catch (error) {
     return { success: false, error: error.message };
   }
@@ -39,11 +40,23 @@ export const getSagaService = async () => {
 
 export const deleteSagaService = async (id) => {
   try {
-    const { data, error } = await supabaseAdmin.from("sagas").delete().eq("id", id);
+    const { data, error } = await supabaseAdmin
+      .from("sagas")
+      .delete()
+      .eq("id", id)
+      .select();
 
     if (error) throw new Error(error.message);
 
-    return { success: true, message: "Saga removida com sucesso!", data: data[0] };
+    if (!data || data.length === 0) {
+      return { success: false, error: "Saga não encontrada." };
+    }
+
+    return {
+      success: true,
+      message: "Saga removida com sucesso!",
+      data: data[0],
+    };
   } catch (error) {
     return { success: false, error: error.message };
   }

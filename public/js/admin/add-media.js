@@ -35,6 +35,7 @@ class AdminMedia {
     this.pageTitle = document.getElementById("page-title");
     this.m3uNameInput = document.getElementById("m3u_name");
     this.m3uUrlInput = document.getElementById("m3u_url");
+    this.m3uImportModeSelect = document.getElementById("m3u_import_mode");
     this.m3uButton = document.getElementById("btn-add-m3u");
     this.m3uStatus = document.getElementById("m3u-status");
 
@@ -109,6 +110,7 @@ class AdminMedia {
   async addM3uPlaylist() {
     const url = this.m3uUrlInput?.value.trim();
     const name = this.m3uNameInput?.value.trim();
+    const importMode = this.m3uImportModeSelect?.value || "all";
     if (!url) {
       this.showToast("Informe a URL da lista M3U.", "warning");
       this.m3uUrlInput?.focus();
@@ -125,7 +127,7 @@ class AdminMedia {
       const response = await fetch("/api/v1/admin/m3u", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, url }),
+        body: JSON.stringify({ name, url, importMode }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) {

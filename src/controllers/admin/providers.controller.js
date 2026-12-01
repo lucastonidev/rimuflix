@@ -19,14 +19,17 @@ export const saveProvidersController = async (req, res) => {
         .json({ success: false, error: "Formato de provedores inválido." });
     }
 
-    providersService.validateProviders(providers);
-    await providersService.saveProviders(providers);
+    const saved = await providersService.saveProviders(providers);
 
     return res.status(200).json({
       success: true,
       message: "Provedores atualizados com sucesso!",
+      data: saved,
     });
   } catch (error) {
-    return res.status(500).json({ success: false, error: error.message });
+    const status = error.message?.includes("inválid") || error.message?.includes("precisa")
+      ? 400
+      : 500;
+    return res.status(status).json({ success: false, error: error.message });
   }
 };

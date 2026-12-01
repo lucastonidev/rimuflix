@@ -1,4 +1,11 @@
 import TorrentPlayer from "./torrent-player.js";
+import { StreamPlayer } from "./stream-player.js";
+
+const normalizePlayerKey = (title) =>
+  String(title || "")
+    .replace(/\s*\|\s*no ads$/i, "")
+    .trim()
+    .toLowerCase();
 
 export class WatchSwitcher {
   constructor(players, type, id, tvParams) {
@@ -6,25 +13,53 @@ export class WatchSwitcher {
     this.type = type;
     this.id = id;
     this.tv = tvParams; // { currentSeason, currentEpisode }
+    this.storageKey = `rimuflix:selectedPlayer:${this.type}:${this.id}`;
     this.torrentPlayer = new TorrentPlayer();
+    this.streamPlayer = null;
   }
 
-  updateFrameSrc(url, sandbox = "") {
-    let iframe = document.getElementById("watchFrame");
-    if (!iframe) {
-      const container =
-        document.querySelector(".watch-player") ||
-        document.getElementById("webtor-player")?.parentElement;
-      if (container) {
-        container.innerHTML =
-          '<iframe id="watchFrame" allowfullscreen></iframe>';
-        iframe = document.getElementById("watchFrame");
-      }
+  getPlayerContainer() {
+    return (
+      document.querySelector(".watch-player") ||
+      document.getElementById("watchFrame")?.parentElement ||
+      document.getElementById("webtor-player")?.parentElement
+    );
+  }
+
+  ensureStreamPlayer() {
+    const container = this.getPlayerContainer();
+    if (!container) return null;
+    if (!this.streamPlayer || this.streamPlayer.container !== container) {
+      this.streamPlayer = new StreamPlayer(container);
     }
-    if (iframe) {
-      if (sandbox) iframe.setAttribute("sandbox", sandbox);
-      else iframe.removeAttribute("sandbox");
-      iframe.src = url;
+    return this.streamPlayer;
+  }
+
+  async playStream(url, { type = "iframe", sandbox = "" } = {}) {
+    const player = this.ensureStreamPlayer();
+    if (!player || !url) return;
+    await player.play({
+      url,
+      type,
+      sandbox,
+      iframeId: "watchFrame",
+    });
+  }
+
+  saveSelectedPlayer(playerKey) {
+    if (!playerKey) return;
+    try {
+      sessionStorage.setItem(this.storageKey, playerKey);
+    } catch {
+      // sessionStorage pode estar indisponível em modos restritos
+    }
+  }
+
+  getSavedPlayerKey() {
+    try {
+      return sessionStorage.getItem(this.storageKey) || "";
+    } catch {
+      return "";
     }
   }
 
@@ -60,10 +95,12 @@ export class WatchSwitcher {
 
     this.players.forEach((player, index) => {
       const btn = document.createElement("button");
-      btn.className = `player-option ${index === 0 ? "active" : ""}`;
+      btn.className = "player-option";
+      btn.type = "button";
 
       const playerTitle = player.title || player.name || `Player ${index + 1}`;
       const playerUrl = player.url || player.embed;
+      btn.dataset.playerKey = playerTitle;
 
       if (player.type === "Torrent") {
         btn.innerHTML = `
@@ -78,19 +115,44 @@ export class WatchSwitcher {
         return;
       }
 
-      btn.innerHTML = `<img class="player-option__icon" src="${player.icon}" alt="${playerTitle}" onerror="this.outerHTML='<i class=\\'fa-solid fa-play\\'></i>'" /> ${playerTitle}`;
-      btn.dataset.url = playerUrl;
+      if (player.icon && String(player.icon).trim().startsWith("<")) {
+        btn.innerHTML = `<span class="player-option__icon">${player.icon}</span> ${playerTitle}`;
+      } else {
+        const iconImg = document.createElement("img");
+        iconImg.className = "player-option__icon";
+        iconImg.src = player.icon || "/img/IPTV.png";
+        iconImg.alt = playerTitle;
+        iconImg.onerror = function () {
+          const fallbackIcon = document.createElement("i");
+          fallbackIcon.className = "fa-solid fa-play";
+          this.replaceWith(fallbackIcon);
+        };
+        btn.append(iconImg, document.createTextNode(` ${playerTitle}`));
+      }
+
+      btn.dataset.url = playerUrl || "";
       if (player.sandbox) btn.dataset.sandbox = player.sandbox;
-      btn.dataset.type = "iframe";
+      btn.dataset.type =
+        String(player.type || "").toLowerCase() === "m3u" ? "m3u" : "iframe";
       listContainer.appendChild(btn);
     });
 
     this.setupListeners();
 
-    // 👇 AUTO-PLAY: Inicia o primeiro player da lista automaticamente
-    const firstBtn = listContainer.querySelector(".player-option");
-    if (firstBtn) {
-      firstBtn.click();
+    const buttons = Array.from(listContainer.querySelectorAll(".player-option"));
+    const savedKey = this.getSavedPlayerKey();
+    const matchedBtn = savedKey
+      ? buttons.find((b) => b.dataset.playerKey === savedKey) ||
+        buttons.find(
+          (b) =>
+            normalizePlayerKey(b.dataset.playerKey) ===
+            normalizePlayerKey(savedKey),
+        )
+      : null;
+
+    const initialBtn = matchedBtn || buttons[0];
+    if (initialBtn) {
+      initialBtn.click();
     }
   }
 
@@ -110,6 +172,8 @@ export class WatchSwitcher {
         playerOptions.forEach((btn) => btn.classList.remove("active"));
         button.classList.add("active");
 
+        this.saveSelectedPlayer(button.dataset.playerKey);
+
         if (window.innerWidth <= 768 && switcherContainer) {
           switcherContainer.classList.add("collapsed");
         }
@@ -120,21 +184,22 @@ export class WatchSwitcher {
         }
 
         const url = button.dataset.url;
-        if (url) this.updateFrameSrc(url, button.dataset.sandbox || "");
+        if (url) {
+          await this.playStream(url, {
+            type: button.dataset.type,
+            sandbox: button.dataset.sandbox || "",
+          });
+        }
       });
     });
   }
 
   async playTorrent() {
-    // 1. Define onde o menu/player vai aparecer
-    const container =
-      document.querySelector(".watch-player") ||
-      document.getElementById("watchFrame")?.parentElement;
-
+    this.streamPlayer?.destroy();
+    const container = this.getPlayerContainer();
     if (!container) return;
 
     try {
-      // 2. Mostra estado de carregamento inteligente na tela
       container.innerHTML = `
         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%; background: #050505; color: var(--text-secondary); min-height: 400px;">
           <i class="fa-solid fa-magnet fa-beat-fade fa-3x" style="color: #3b82f6; margin-bottom: 20px;"></i>
@@ -151,7 +216,6 @@ export class WatchSwitcher {
       const response = await fetch(url);
       const data = await response.json();
 
-      // 3. Validação caso não encontre nada
       if (!data.success || !data.data || data.data.length === 0) {
         container.innerHTML = `
           <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%; background: #050505; color: #ef4444; min-height: 400px;">
@@ -163,12 +227,10 @@ export class WatchSwitcher {
         return;
       }
 
-      // 4. Inteligência: Ordena os torrents pelo número de Seeders (Semeadores) decrescente
       const torrentList = data.data.sort(
         (a, b) => (b.seeders || 0) - (a.seeders || 0),
       );
 
-      // 5. Renderiza o Menu de Escolha
       this.renderTorrentMenu(torrentList, container);
     } catch (error) {
       container.innerHTML = `
@@ -230,7 +292,6 @@ export class WatchSwitcher {
 
     container.innerHTML = menuHtml;
 
-    // Escuta o clique nas qualidades para iniciar o Webtor
     const buttons = container.querySelectorAll(".torrent-file-btn");
     buttons.forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -244,7 +305,6 @@ export class WatchSwitcher {
           alert(
             "Ocorreu um erro ao tentar reproduzir o Torrent. Tente outra qualidade.",
           );
-          // Se falhar, renderiza o menu de novo para o usuário não ficar preso numa tela preta
           this.renderTorrentMenu(torrentList, container);
         }
       });

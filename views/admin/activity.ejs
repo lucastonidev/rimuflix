@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/styles/admin/global.css" />
+    <link rel="stylesheet" href="/styles/admin/pages/admin-activity.css" />
+    <title>Atividade dos Usuários | Admin Rimuflix</title>
+  </head>
+
+  <body>
+    <%- include('../partials/admin/sidebar') %>
+    <main class="main-content">
+      <%- include('../partials/admin/menu-mobile') %>
+
+      <header class="header">
+        <div class="header-title">
+          <h1 class="page-title">Monitoramento de Usuários</h1>
+        </div>
+      </header>
+
+      <div class="content-area">
+        <!-- Cards Resumo -->
+        <div class="grid grid-cols-4 mb-6">
+          <div class="card stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-info">
+              <p>Total de Usuários</p>
+              <h3 id="act-stat-users">0</h3>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-signal"></i></div>
+            <div class="stat-info">
+              <p>Ativos (24h)</p>
+              <h3 id="act-stat-24h">0</h3>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon purple"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <div class="stat-info">
+              <p>Registros Assistidos</p>
+              <h3 id="act-stat-history">0</h3>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon red"><i class="fa-solid fa-star"></i></div>
+            <div class="stat-info">
+              <p>Avaliações Feitas</p>
+              <h3 id="act-stat-reviews">0</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card mb-6">
+          <div class="activity-filters">
+            <input
+              type="search"
+              id="activity-search"
+              class="form-control"
+              placeholder="Filtrar por usuário ou título assistido..."
+            />
+            <div class="select-wrapper" style="max-width: 280px;">
+              <select id="activity-user-filter" class="form-control">
+                <option value="">Todos os usuários</option>
+              </select>
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
+            <button type="button" id="btn-refresh-activity" class="btn btn-secondary">
+              <i class="fa-solid fa-rotate"></i> Atualizar
+            </button>
+          </div>
+        </div>
+
+        <!-- Histórico Recente -->
+        <div class="card mb-6">
+          <h2 class="section-title">
+            <i class="fa-solid fa-play"></i> O que os usuários estão assistindo
+          </h2>
+          <div class="table-wrapper">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Usuário</th>
+                    <th>Mídia</th>
+                    <th>Tipo</th>
+                    <th>Episódio</th>
+                    <th>Parou em</th>
+                    <th>Última Atualização</th>
+                  </tr>
+                </thead>
+                <tbody id="activity-history-body">
+                  <tr>
+                    <td colspan="6" style="text-align:center;color:var(--text-secondary);padding:30px;">
+                      Carregando histórico...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumo por Usuário -->
+        <div class="card">
+          <h2 class="section-title">
+            <i class="fa-solid fa-user-clock"></i> Resumo por Usuário
+          </h2>
+          <div class="table-wrapper">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Usuário</th>
+                    <th>Assistidos</th>
+                    <th>Listas</th>
+                    <th>Avaliações</th>
+                    <th>Última Atividade</th>
+                    <th>Último Login</th>
+                  </tr>
+                </thead>
+                <tbody id="activity-users-body">
+                  <tr>
+                    <td colspan="6" style="text-align:center;color:var(--text-secondary);padding:30px;">
+                      Carregando resumo...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="/js/admin/layout.js"></script>
+    <script type="module" src="/js/admin/activity.js"></script>
+  </body>
+</html>

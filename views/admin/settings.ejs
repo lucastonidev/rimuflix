@@ -19,31 +19,12 @@
 
       <div class="content-area">
         <form id="form-settings">
-          <!-- Chaves de API -->
-          <div class="card mb-6">
-            <h2 class="section-title">
-              <i class="fa-solid fa-key"></i> Chaves de Integração
-            </h2>
-
-            <div class="form-group">
-              <label for="tmdb_api_key" class="form-label"
-                >TMDB API Key (The Movie Database)</label
-              >
-              <input
-                type="text"
-                id="tmdb_api_key"
-                class="form-control"
-                placeholder="Cole sua chave v3 auth do TMDB aqui"
-              />
-            </div>
-          </div>
-
           <!-- Preferências do Sistema -->
           <div class="card mb-6">
             <h2 class="section-title">
               <i class="fa-solid fa-sliders"></i> Preferências do Aplicativo
             </h2>
-            <!-- Seletor de Tema -->
+
             <div class="form-group">
               <label for="default_theme" class="form-label"
                 >Tema Padrão do Frontend</label
@@ -56,11 +37,21 @@
                 <i class="fa-solid fa-chevron-down"></i>
               </div>
             </div>
+
+            <div class="form-group" style="margin-bottom: 0">
+              <label class="form-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" id="ads_blocker" style="width: 18px; height: 18px; accent-color: var(--accent);" />
+                <span>Ativar bloqueio padrão de anúncios nos players</span>
+              </label>
+              <small class="form-help">
+                As chaves do TMDB agora são configuradas exclusivamente via variáveis de ambiente do servidor (<code>API_KEY_TMDB</code>).
+              </small>
+            </div>
           </div>
 
           <!-- Ações -->
           <div class="flex justify-center mt-4">
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="btn btn-primary" id="btn-save-settings">
               <i class="fa-solid fa-save"></i> Salvar Configurações
             </button>
           </div>

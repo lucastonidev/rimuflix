@@ -11,10 +11,9 @@ export const getSettingsController = async (req, res) => {
 
 export const updateSettingsController = async (req, res) => {
   try {
-    const { tmdb_api_key, ads_blocker, default_theme } = req.body;
+    const { ads_blocker, default_theme } = req.body;
 
     const updatedData = await settingsService.updateSettings({
-      tmdb_api_key,
       ads_blocker,
       default_theme,
     });

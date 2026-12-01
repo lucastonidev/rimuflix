@@ -17,10 +17,16 @@
     <a href="/admin" class="nav-item">
       <i class="fa-solid fa-chart-pie"></i> Dashboard
     </a>
+    <a href="/admin/activity" class="nav-item">
+      <i class="fa-solid fa-clock-rotate-left"></i> Atividade
+    </a>
 
     <div class="nav-label">Conteúdo</div>
     <a href="/admin/media" class="nav-item">
       <i class="fa-solid fa-film"></i> Gerenciar Mídias
+    </a>
+    <a href="/admin/m3u" class="nav-item">
+      <i class="fa-solid fa-tv"></i> IPTV / M3U
     </a>
     <a href="/admin/sagas" class="nav-item">
       <i class="fa-solid fa-layer-group"></i> Sagas e Coleções
@@ -41,7 +47,6 @@
   <!-- Rodapé da Sidebar (Perfil do Admin) -->
   <div class="user-profile">
     <div class="user-card">
-      <!-- O JS depois pode atualizar essa imagem/nome dinamicamente se quiser -->
       <img
         src="/img/account-icon.png"
         alt="Admin Avatar"
@@ -52,8 +57,13 @@
         <p>Administrador</p>
       </div>
     </div>
-    <a href="/" class="btn-logout text-danger">
-      <i class="fa-solid fa-right-from-bracket"></i> Sair do Sistema
-    </a>
+    <div class="sidebar-footer-actions">
+      <a href="/" class="btn-logout btn-back-site">
+        <i class="fa-solid fa-house"></i> Voltar ao Rimuflix
+      </a>
+      <button type="button" id="btn-admin-logout" class="btn-logout text-danger">
+        <i class="fa-solid fa-right-from-bracket"></i> Sair da Conta
+      </button>
+    </div>
   </div>
 </aside>

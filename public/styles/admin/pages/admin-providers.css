@@ -27,10 +27,17 @@
   color: var(--text-primary);
 }
 
+/* Empilhamento vertical: formulário em cima e provedores embaixo */
+.providers-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 /* Grade de provedores ajustável no Desktop */
 .providers-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;
 }
 
@@ -136,8 +143,111 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
   padding-top: 16px;
   border-top: 1px solid var(--border-color);
+}
+
+.providers-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 14px;
+}
+
+.url-slash-wrapper {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-inline-fix {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(234, 179, 8, 0.4);
+  background: rgba(234, 179, 8, 0.15);
+  color: #facc15;
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.btn-inline-fix:hover {
+  background: rgba(234, 179, 8, 0.25);
+}
+
+.form-help.slash-warning {
+  color: #facc15;
+}
+
+.form-help.slash-ok {
+  color: #4ade80;
+}
+
+.provider-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.provider-checkbox-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.provider-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.provider-form-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  margin-top: 0;
+}
+
+.provider-inactive {
+  opacity: 0.65;
+}
+
+.provider-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.provider-urls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.provider-urls p {
+  margin-bottom: 0;
+  font-size: 0.8rem;
+}
+
+.provider-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 /* =========================================

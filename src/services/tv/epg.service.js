@@ -1,20 +1,11 @@
-import { getLiveTvChannelsService } from "./livetv.service.js";
-
-const normalizeName = (name) => {
-  if (!name) return "";
-  return name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-};
+import { getLiveTvChannelsService, normalizeChannelName } from "./livetv.service.js";
 
 export const getEpgForChannel = async (channelName) => {
   try {
     const channels = await getLiveTvChannelsService();
-    const normTarget = normalizeName(channelName);
+    const normTarget = normalizeChannelName(channelName);
     const matchedChannel = channels.find(
-      (c) => normalizeName(c.name) === normTarget,
+      (c) => normalizeChannelName(c.name) === normTarget,
     );
 
     if (matchedChannel && matchedChannel.epg && matchedChannel.epg.length > 0) {

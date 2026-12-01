@@ -6,7 +6,6 @@
     <link rel="stylesheet" href="/styles/admin/global.css" />
     <link rel="stylesheet" href="/styles/admin/pages/admin-add-media.css" />
     <title>Adicionar/Editar Mídia | Admin Rimuflix</title>
-    <script src="/js/admin/layout.js" defer></script>
   </head>
 
   <body>
@@ -23,15 +22,19 @@
 
         <div class="card">
           <div class="form-section">
-            <div class="section-header">
-              <span class="step-badge"><i class="fa-solid fa-list"></i></span>
-              <h3>Adicionar lista IPTV (M3U)</h3>
+            <div class="section-header" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="step-badge"><i class="fa-solid fa-list"></i></span>
+                <h3>Adicionar lista IPTV (M3U)</h3>
+              </div>
+              <a href="/admin/m3u" class="btn btn-secondary" style="padding: 8px 14px;">
+                <i class="fa-solid fa-tv"></i> Gerenciar IPTV / M3U
+              </a>
             </div>
             <p class="text-muted">
-              A lista será validada antes de ficar disponível na TV ao vivo.
-              Listas inválidas por três verificações consecutivas serão removidas.
+              A lista será validada antes de ficar disponível. Você também pode editar filmes ou adicionar itens avulsos em <strong>IPTV / M3U</strong>.
             </p>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-3 gap-4">
               <div class="form-group">
                 <label class="form-label" for="m3u_name">Nome da lista</label>
                 <input id="m3u_name" class="form-control" placeholder="Ex: IPTV principal" />
@@ -40,6 +43,18 @@
                 <label class="form-label" for="m3u_url">URL da lista M3U</label>
                 <input id="m3u_url" class="form-control" type="url"
                   placeholder="https://exemplo.com/lista.m3u" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="m3u_import_mode">O que importar</label>
+                <div class="select-wrapper">
+                  <select id="m3u_import_mode" class="form-control">
+                    <option value="all">Tudo (TV, Filmes e Séries)</option>
+                    <option value="live">Somente TV ao Vivo</option>
+                    <option value="movie">Somente Filmes</option>
+                    <option value="series">Somente Séries</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
               </div>
             </div>
             <div class="form-actions" style="margin-top: 16px; text-align: right">
