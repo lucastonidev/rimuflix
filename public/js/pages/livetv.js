@@ -99,6 +99,10 @@ class LiveTV {
     }
 
     window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) {
+        const sidebar = document.querySelector(".livetv-sidebar");
+        if (sidebar) sidebar.classList.remove("collapsed");
+      }
       if (
         this.elements.mobileView &&
         window.innerWidth >= 768 &&
@@ -251,7 +255,7 @@ class LiveTV {
       (player) => this.playPlayerOption(player),
     );
 
-    if (window.innerWidth < 768) {
+    if (window.innerWidth <= 768) {
       const sidebar = document.querySelector(".livetv-sidebar");
       if (sidebar) sidebar.classList.add("collapsed");
       window.scrollTo({ top: 0, behavior: "smooth" });

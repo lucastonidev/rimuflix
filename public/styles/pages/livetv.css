@@ -375,37 +375,39 @@
 
 /* Celulares (Modo Empilhado e Fluído) */
 @media (max-width: 768px) {
- .livetv-main {
-    margin-top: 0; /* <-- Remova o espaçamento que criava a borda preta */
-    padding: 0; /* <-- Zera o padding para o fundo de vidro colar nas laterais */
-    flex-direction: column; 
-    gap: 0;
+  .livetv-main {
+    margin-top: 64px;
+    padding: 8px 12px 24px;
+    flex-direction: column;
+    gap: 12px;
   }
 
-  /* O MENU ABERTO OCUPA A TELA NO CELULAR */
+  /* O MENU ABERTO OCUPA MAIS ALTURA E FICA LOGO ABAIXO DO HEADER */
   .livetv-sidebar {
     width: 100%;
-    height: 60vh; 
-    position: relative; 
-    top: 60px; /* Desce ele exatamente o tamanho da sua navbar/header */
+    height: 72dvh;
+    min-height: 420px;
+    position: static;
+    top: auto;
     left: 0;
-    z-index: 10; 
-    background: var(--primary-bg); 
-    border-radius: 0; /* Tira borda para não ficar buraco */
-    border: none;
+    z-index: 10;
+    background: var(--primary-bg);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     transition: height 0.3s ease;
   }
 
   /* 
-     A MÁGICA: O ESTADO COLAPSADO NO CELULAR 
-     Removemos o translate que fazia sumir tudo. Agora ele apenas encolhe.
+     O ESTADO COLAPSADO NO CELULAR 
+     Encolhe sem sobrepor o player de vídeo
   */
   .livetv-sidebar.collapsed {
-    height: auto !important; /* Fica só da altura do cabeçalho */
+    height: auto !important;
+    min-height: 0 !important;
     background: transparent !important;
     border: none !important;
-    transform: none; /* Remove o sumiço pra cima */
-    opacity: 1; /* Mantém visível */
+    transform: none;
+    opacity: 1;
     pointer-events: auto;
   }
 

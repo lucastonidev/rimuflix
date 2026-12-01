@@ -85,8 +85,12 @@ export function renderChannelList(
     .addEventListener("click", callbacks.onMenuClick);
 
   document.getElementById("mini-btn-menu").addEventListener("click", () => {
-    const sidebar = listContainer.closest(".livetv-sidebar");
-    if (sidebar) sidebar.classList.toggle("collapsed");
+    if (window.innerWidth <= 768) {
+      const sidebar = listContainer.closest(".livetv-sidebar");
+      if (sidebar) sidebar.classList.toggle("collapsed");
+    } else {
+      callbacks.onMenuClick();
+    }
   });
 
   document.getElementById("mini-btn-next").addEventListener("click", () => {
